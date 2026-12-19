@@ -1,0 +1,12 @@
+{
+  "$schema": "https://raw.githubusercontent.com/hongilhwang/mp-camveloper/main/schemas/project-manifest.schema.json",
+  "schemaVersion": 1,
+  "project": { "id": "replace-me", "name": "Replace Me", "baseBranch": "develop" },
+  "harnesses": ["product-planning"],
+  "documents": {
+    "conventions": "docs/conventions.md",
+    "architecture": "docs/architecture"
+  },
+  "verification": { "commands": [] },
+  "notion": { "projectPage": "https://www.notion.so/replace-me" }
+}
