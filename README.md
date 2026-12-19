@@ -36,6 +36,10 @@ node /path/to/mp-camveloper/scripts/camveloper.mjs doctor
 Mac은 `scripts/bootstrap.sh`, Windows PowerShell은 `scripts/bootstrap.ps1`을 사용할 수 있습니다.
 문서 원본과 동기화 원칙은 [문서 관리 정책](core/documentation.md)을 따릅니다.
 
+공통 언어·프레임워크 컨벤션은 이 저장소의 하네스가 원본입니다. 각 프로젝트의 `docs/`는
+공통 규칙을 복사하지 않고 실제 아키텍처·계약·적용 예외와 그 이유를 관리합니다. 제품 기획과
+사용자 정책은 프로젝트별 Notion, 작업의 변경·검증 기록은 Notion 티켓과 GitHub PR에 둡니다.
+
 ## 구조
 
 ```
