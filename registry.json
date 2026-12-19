@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updatedAt": "2025-07-04",
+  "updatedAt": "2026-12-19",
   "skills": [],
   "agents": [],
   "hooks": [],
@@ -61,6 +61,36 @@
           "description": "결과 코드 + 요구사항 → 최종 검증 (파이프라인 6단계)"
         }
       ]
+    },
+    {
+      "id": "expo",
+      "namespace": "expo",
+      "version": "1.0.0",
+      "description": "Expo 및 React Native 애플리케이션 하네스",
+      "author": "hongilhwang",
+      "path": "./harnesses/expo/harness.md",
+      "skills": [],
+      "agents": []
+    },
+    {
+      "id": "spring-kotlin",
+      "namespace": "spring-kotlin",
+      "version": "1.0.0",
+      "description": "Kotlin Spring WebFlux 및 R2DBC 서버 하네스",
+      "author": "hongilhwang",
+      "path": "./harnesses/spring-kotlin/harness.md",
+      "skills": [],
+      "agents": []
+    },
+    {
+      "id": "product-planning",
+      "namespace": "product-planning",
+      "version": "1.0.0",
+      "description": "제품 기획과 티켓·문서 운영 하네스",
+      "author": "hongilhwang",
+      "path": "./harnesses/product-planning/harness.md",
+      "skills": [],
+      "agents": []
     }
   ]
 }

@@ -20,29 +20,31 @@ agents:
 
 # React 하네스
 
-FE 개발 시 일관된 코드 품질과 컨벤션을 유지하기 위한 하네스.
-seravie 프로젝트 기준으로 정의된 Next.js App Router 스택을 기반으로 한다.
+React 프로젝트 전반에서 일관된 코드 품질과 컨벤션을 유지하기 위한 공통 하네스다.
+특정 제품의 도메인·라우트·API 계약은 포함하지 않는다. Next.js 전용 규칙은 해당
+프로젝트가 Next.js를 사용할 때만 적용한다.
 
 ## 기술 스택
 
-| 항목 | 버전/선택 |
+아래 스택은 이 하네스가 지원하는 기본 조합이며 실제 버전과 선택은 프로젝트 매니페스트와
+저장소 문서를 원본으로 한다.
+
+| 항목 | 기본 선택 |
 |------|----------|
-| Framework | Next.js 16 (App Router) |
-| UI | React 19 |
-| Language | TypeScript 5 (strict) |
-| Styling | Tailwind CSS v4 |
+| Framework | React, 선택적으로 Next.js App Router |
+| Language | TypeScript strict |
+| Styling | 프로젝트가 선언한 스타일 체계 |
 | Package Manager | pnpm |
 
 ## 레이어 구조
 
 ```
 src/
-├── app/          # 라우팅, 레이아웃, 페이지 — Next.js App Router
+├── app/          # 라우팅, 레이아웃, 페이지 — 프레임워크 진입점
 ├── ui/           # 페이지 전용 복합 컴포넌트 (app에서만 참조)
 ├── components/   # 완전 독립 원자 컴포넌트 (어디서든 참조 가능)
 ├── hooks/        # 커스텀 훅 (사용 범위에 따라 로컬 우선)
-├── utils/        # 순수 유틸리티 함수 (프레임워크 독립)
-└── middleware.ts # 외부 API 호출 게이트웨이
+└── utils/        # 순수 유틸리티 함수 (프레임워크 독립)
 ```
 
 **단방향 의존 규칙:** `app → ui → components`
@@ -51,7 +53,7 @@ src/
 
 ## 컴포넌트 컨벤션
 
-### Server vs Client Component
+### Server vs Client Component (Next.js 사용 시)
 
 - **기본값은 Server Component** — `"use client"` 없이 작성
 - 아래 경우에만 Client Component로 전환:
@@ -103,12 +105,12 @@ import type { ReactNode } from "react";
 
 ## 스타일링 컨벤션
 
-- **Tailwind CSS v4만 사용** — 인라인 스타일, CSS modules, styled-components 금지
-- 조건부 클래스는 `clsx` 또는 `cn` 유틸 사용
-- 다크 모드: `dark:` prefix 활용
-- 반응형: `sm:` `md:` `lg:` 순서 유지
+- 프로젝트가 선택한 한 가지 기본 스타일 체계를 저장소 문서에 선언한다.
+- 조건부 클래스가 필요한 체계에서는 `clsx` 또는 프로젝트의 `cn` 유틸을 사용한다.
+- 스타일 체계를 혼용해야 한다면 프로젝트 문서에 범위와 이유를 기록한다.
 
 ```tsx
+// Tailwind를 선택한 프로젝트의 예시
 // ✅
 <div className="flex items-center gap-4 px-6 py-3 sm:px-8">
 
@@ -139,9 +141,10 @@ import type { ButtonProps } from "@/components/Button";
 
 ## API 호출 규칙
 
-- **클라이언트에서 외부 API 직접 호출 금지**
-- 모든 외부 API 요청은 `src/middleware.ts` 경유
-- Server Component에서의 fetch는 허용 (서버 사이드)
+- HTTP client와 인증·오류 변환 경계를 프로젝트 문서에 선언한다.
+- 브라우저에 노출하면 안 되는 자격정보가 필요한 외부 API는 서버 경계를 거친다.
+- Server Component를 쓰는 프로젝트는 서버 사이드 fetch를 사용할 수 있다.
+- 클라이언트 직접 호출 허용 범위는 CORS, 인증정보 노출과 재시도 정책을 검토해 프로젝트별로 정한다.
 
 ```tsx
 // ✅ Server Component에서 직접 fetch
@@ -150,10 +153,12 @@ async function ProductList() {
   ...
 }
 
-// ❌ Client Component에서 외부 API 직접 호출
+// ❌ 서버 비밀값이 필요한 외부 API를 Client Component에서 직접 호출
 "use client";
 useEffect(() => {
-  fetch("https://external-api.com/data"); // 금지
+  fetch("https://external-api.com/data", {
+    headers: { Authorization: serverSecret },
+  });
 }, []);
 ```
 

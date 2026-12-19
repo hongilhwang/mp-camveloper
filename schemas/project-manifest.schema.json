@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hongilhwang/mp-camveloper/schemas/project-manifest.schema.json",
+  "title": "Camveloper project manifest",
+  "type": "object",
+  "required": ["schemaVersion", "project", "harnesses", "documents", "verification"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "project": {
+      "type": "object",
+      "required": ["id", "name", "baseBranch"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+        "name": { "type": "string", "minLength": 1 },
+        "baseBranch": { "type": "string", "minLength": 1 }
+      }
+    },
+    "harnesses": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+      "uniqueItems": true
+    },
+    "documents": {
+      "type": "object",
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    },
+    "verification": {
+      "type": "object",
+      "required": ["commands"],
+      "additionalProperties": false,
+      "properties": {
+        "commands": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "notion": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "projectPage": { "type": "string", "format": "uri" } }
+    }
+  }
+}
