@@ -8,5 +8,6 @@
     "architecture": "docs/architecture"
   },
   "verification": { "commands": [] },
-  "notion": { "projectPage": "https://www.notion.so/replace-me" }
+  "notion": { "projectPage": "https://www.notion.so/replace-me" },
+  "tickets": { "prefixes": ["PROJECT"], "requireNotionLink": true }
 }
