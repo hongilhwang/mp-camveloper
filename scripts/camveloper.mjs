@@ -104,8 +104,54 @@ function doctor() {
   console.log(`doctor passed (${manifest.project.id})`)
 }
 
+function validatePullRequest() {
+  const manifest = readManifest()
+  const prefixes = manifest.tickets?.prefixes
+  if (!Array.isArray(prefixes) || prefixes.length === 0) {
+    fail('tickets.prefixes must contain at least one allowed ticket prefix')
+  }
+
+  const eventPath = process.env.GITHUB_EVENT_PATH
+  if (!eventPath || !existsSync(eventPath)) {
+    fail('GITHUB_EVENT_PATH must point to a GitHub pull_request event payload')
+  }
+
+  const event = JSON.parse(readFileSync(eventPath, 'utf8'))
+  const pullRequest = event.pull_request
+  if (!pullRequest) fail('event payload does not contain pull_request')
+
+  const title = pullRequest.title ?? ''
+  const body = pullRequest.body ?? ''
+  const prefixPattern = prefixes.map(escapeRegExp).join('|')
+  const titlePattern = new RegExp(`^(${prefixPattern})-\\d{3,}(?=\\s|:|$)`)
+  const ticket = title.match(titlePattern)?.[0]
+
+  if (!ticket) {
+    fail(`PR title must start with an allowed ticket ID (${prefixes.join(', ')}-###)`)
+  }
+
+  const bodyTicketPattern = new RegExp(`(^|[^A-Z0-9-])${escapeRegExp(ticket)}([^A-Z0-9-]|$)`)
+  if (!bodyTicketPattern.test(body)) {
+    fail(`PR body must contain the same ticket ID as the title: ${ticket}`)
+  }
+
+  if (manifest.tickets.requireNotionLink !== false) {
+    const notionUrlPattern = /https:\/\/(?:www\.)?(?:notion\.so|notion\.site|app\.notion\.com)\/\S+/i
+    if (!notionUrlPattern.test(body)) {
+      fail('PR body must contain a Notion ticket link')
+    }
+  }
+
+  console.log(`pull request ticket validation passed (${ticket})`)
+}
+
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
 const command = process.argv[2]
 if (command === 'init') init()
 else if (command === 'sync') sync()
 else if (command === 'doctor') doctor()
-else fail('usage: camveloper.mjs <init|sync|doctor>')
+else if (command === 'validate-pr') validatePullRequest()
+else fail('usage: camveloper.mjs <init|sync|doctor|validate-pr>')

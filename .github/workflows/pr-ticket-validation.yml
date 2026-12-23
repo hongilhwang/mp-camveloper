@@ -1,0 +1,29 @@
+name: PR Ticket Validation
+
+on:
+  workflow_call:
+    inputs:
+      camveloper-ref:
+        description: Exact mp-camveloper commit containing this workflow
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  validate-ticket:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out caller repository
+        uses: actions/checkout@v4
+
+      - name: Check out camveloper harness
+        uses: actions/checkout@v4
+        with:
+          repository: hongilhwang/mp-camveloper
+          ref: ${{ inputs.camveloper-ref }}
+          path: .camveloper/tooling
+
+      - name: Validate PR ticket reference
+        run: node .camveloper/tooling/scripts/camveloper.mjs validate-pr

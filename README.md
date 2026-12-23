@@ -27,11 +27,27 @@ Claude Code 플러그인 마켓플레이스이자 여러 프로젝트·운영체
 node /path/to/mp-camveloper/scripts/camveloper.mjs init
 node /path/to/mp-camveloper/scripts/camveloper.mjs sync
 node /path/to/mp-camveloper/scripts/camveloper.mjs doctor
+GITHUB_EVENT_PATH=/path/to/pull-request-event.json node /path/to/mp-camveloper/scripts/camveloper.mjs validate-pr
 ```
 
 - `init`: `.camveloper/project.json` 예시를 만들며 기존 파일은 덮어쓰지 않습니다.
 - `sync`: 선택한 하네스를 합쳐 `.camveloper/generated/context.md`, `AGENTS.md`, `CLAUDE.md`를 생성합니다.
 - `doctor`: 생성물이 최신인지, 필수 문서와 검증 명령이 존재하는지 검사합니다.
+- `validate-pr`: PR 제목·본문의 티켓 번호와 Notion 티켓 링크를 검사합니다.
+
+`validate-pr`는 `.camveloper/project.json`의 `tickets.prefixes`에 선언한 접두사만 허용합니다.
+PR 제목은 `SEB-001 ...`처럼 티켓 번호로 시작해야 하며, 본문에는 동일한 번호와 Notion
+티켓 링크가 있어야 합니다. GitHub Actions에서는 아래 재사용 workflow를 호출합니다.
+
+```yaml
+jobs:
+  validate-ticket:
+    uses: hongilhwang/mp-camveloper/.github/workflows/pr-ticket-validation.yml@<COMMIT_SHA>
+    with:
+      camveloper-ref: <COMMIT_SHA>
+```
+
+workflow와 실행 스크립트는 같은 병합 커밋 SHA로 고정해 변경을 명시적으로 도입합니다.
 
 Mac은 `scripts/bootstrap.sh`, Windows PowerShell은 `scripts/bootstrap.ps1`을 사용할 수 있습니다.
 문서 원본과 동기화 원칙은 [문서 관리 정책](core/documentation.md)을 따릅니다.

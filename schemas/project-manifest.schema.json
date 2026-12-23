@@ -38,6 +38,20 @@
       "type": "object",
       "additionalProperties": false,
       "properties": { "projectPage": { "type": "string", "format": "uri" } }
+    },
+    "tickets": {
+      "type": "object",
+      "required": ["prefixes", "requireNotionLink"],
+      "additionalProperties": false,
+      "properties": {
+        "prefixes": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[A-Z][A-Z0-9]*$" },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "requireNotionLink": { "type": "boolean" }
+      }
     }
   }
 }
